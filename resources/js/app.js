@@ -40,7 +40,13 @@ function applySchool(code, persist = true) {
     document.querySelectorAll('[data-school-initial]').forEach((el) => {
         el.textContent = (school.initial || school.name.charAt(0)).toUpperCase();
     });
-    if (persist) localStorage.setItem(SCHOOL_KEY, school.code || code);
+    document.querySelectorAll('[data-school-county]').forEach((el) => {
+        el.textContent = school.county ? school.county + ' · CBC/CBE' : 'CBC/CBE';
+    });
+    if (persist) {
+        localStorage.setItem(SCHOOL_KEY, school.code || code);
+        localStorage.setItem('benedict-brand', school.brand || 'benedict');
+    }
 }
 
 /* ---------------- Toasts ---------------- */
