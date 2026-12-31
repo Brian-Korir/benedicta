@@ -17,11 +17,15 @@
     <script>
         (function () {
             try {
-                var t = localStorage.getItem('benedict-theme') || 'system';
+                var q = new URLSearchParams(location.search);
+                if (q.get('theme')) localStorage.setItem('benedict-theme', q.get('theme'));
+                if (q.get('brand')) localStorage.setItem('benedict-brand', q.get('brand'));
+                var t = q.get('theme') || localStorage.getItem('benedict-theme') || 'system';
+                var b = q.get('brand') || localStorage.getItem('benedict-brand') || 'benedict';
                 var dark = t === 'dark' || (t !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
                 document.documentElement.classList.toggle('dark', dark);
                 document.documentElement.dataset.theme = t;
-                document.documentElement.dataset.brand = localStorage.getItem('benedict-brand') || 'benedict';
+                document.documentElement.dataset.brand = b;
             } catch (e) {}
         })();
     </script>

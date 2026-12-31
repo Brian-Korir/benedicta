@@ -159,7 +159,7 @@
                     @foreach ($classes as $c)
                         <button type="button" data-soon="{{ $c['name'] }} class book" class="w-full rounded-2xl border border-line p-3.5 text-left transition press hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-soft">
                             <div class="flex items-center gap-3">
-                                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-{{ $c['tone'] === 'brand' ? 'brand' : $c['tone'] }}-500/10 text-base font-black text-{{ $c['tone'] === 'brand' ? 'brand' : $c['tone'] }}-700 dark:text-{{ $c['tone'] === 'brand' ? 'brand' : $c['tone'] }}-300">{{ $c['name'] }}</span>
+                                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-500/10 px-1 text-center text-[13px] font-black leading-none text-brand-700 dark:text-brand-300">{{ str_replace('Grade ', '', $c['name']) }}</span>
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate text-[14px] font-black text-ink">{{ $c['name'] }}</p>
                                     <p class="truncate text-[11px] font-semibold text-muted">{{ $c['role'] }}</p>

@@ -56,7 +56,7 @@
                         class="flex h-10 w-80 max-w-[40vw] items-center gap-2 rounded-xl border border-line bg-surface2/60 px-3 text-sm font-medium text-faint transition hover:border-brand-300 hover:text-muted press">
                     <x-icon name="search" class="h-[18px] w-[18px]" />
                     <span class="flex-1 truncate text-left">Search students, invoices, reports…</span>
-                    <kbd class="rounded-md border border-line bg-surface px-1.5 py-0.5 text-[10px] font-black text-muted">⌘K</kbd>
+                    <kbd class="rounded-md border border-line bg-surface px-1.5 py-0.5 text-[9.5px] font-black tracking-wide text-muted">CTRL K</kbd>
                 </button>
 
                 <div class="ml-auto flex items-center gap-2">

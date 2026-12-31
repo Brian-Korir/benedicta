@@ -26,7 +26,7 @@
 
 <x-ui.card class="rise h-full" style="--d: {{ (int) $delay }}ms">
     <div class="flex items-start justify-between gap-3">
-        <p class="min-w-0 truncate text-[12.5px] font-bold uppercase tracking-wide text-muted">{{ $label }}</p>
+        <p class="min-w-0 flex-1 text-[11px] font-extrabold uppercase leading-snug tracking-wide text-muted sm:text-[12px]">{{ $label }}</p>
         @if ($icon)
             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl {{ $chip }}">
                 <x-icon :name="$icon" class="h-5 w-5" />
