@@ -21,8 +21,18 @@ class SchoolContext
         if (! $this->resolved) {
             $this->resolved = true;
             try {
-                $this->school = School::query()->where('status', 'active')->first()
-                    ?? School::query()->first();
+                // Prefer the authenticated user's tenant (works even when model
+                // binding runs before the context middleware).
+                $userSchoolId = auth()->check() ? auth()->user()?->school_id : null;
+
+                if ($userSchoolId) {
+                    $this->school = School::query()->find($userSchoolId);
+                }
+
+                if (! $this->school) {
+                    $this->school = School::query()->where('status', 'active')->first()
+                        ?? School::query()->first();
+                }
             } catch (\Throwable $e) {
                 $this->school = null; // table not migrated yet
             }

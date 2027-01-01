@@ -187,18 +187,62 @@ class LearnerImportService
                         'county' => trim((string) ($row['county'] ?? '')) ?: null,
                         'address' => trim((string) ($row['address'] ?? '')) ?: null,
                         'admission_date' => $this->parseDate($row['admission_date'] ?? null) ?: now()->toDateString(),
-                        'admission_grade_id' => $class?->grade_level_id
-                            ?? $this->structure->resolveGrade($row['grade'] ?? null)?->id,
-                        'current_class_id' => $class?->id,
                         'boarding_status' => $this->parseBoarding($row['boarding_status'] ?? null),
                         'previous_school' => trim((string) ($row['previous_school'] ?? '')) ?: null,
-                        'status' => 'active',
                     ];
 
+                    // Only touch placement when a grade/stream/class actually resolved.
+                    if ($class) {
+                        $payload['current_class_id'] = $class->id;
+                        $payload['admission_grade_id'] = $class->grade_level_id;
+                    } elseif ($grade = $this->structure->resolveGrade($row['grade'] ?? null)) {
+                        $payload['admission_grade_id'] = $grade->id;
+                    }
+
                     if ($student) {
+                        // Partial update: columns absent from the import row must be preserved,
+                        // not reset to create-time defaults.
+                        $provided = static function (string ...$keys) use ($row): bool {
+                            foreach ($keys as $k) {
+                                if (array_key_exists($k, $row) && trim((string) ($row[$k] ?? '')) !== '') {
+                                    return true;
+                                }
+                            }
+                            return false;
+                        };
+
+                        if (! $provided('upi_no')) {
+                            unset($payload['upi_no']);
+                        }
+                        if (! $provided('middle_name')) {
+                            unset($payload['middle_name']);
+                        }
+                        if (! $provided('birth_certificate_no')) {
+                            unset($payload['birth_certificate_no']);
+                        }
+                        if (! $provided('nationality')) {
+                            unset($payload['nationality']);
+                        }
+                        if (! $provided('county')) {
+                            unset($payload['county']);
+                        }
+                        if (! $provided('address')) {
+                            unset($payload['address']);
+                        }
+                        if (! $provided('admission_date')) {
+                            unset($payload['admission_date']);
+                        }
+                        if (! $provided('boarding_status')) {
+                            unset($payload['boarding_status']);
+                        }
+                        if (! $provided('previous_school')) {
+                            unset($payload['previous_school']);
+                        }
+
                         $student->fill($payload)->save();
                         $updated++;
                     } else {
+                        $payload['status'] = 'active';
                         $payload['admission_no'] = $admissionNo ?: Student::nextAdmissionNo($schoolId);
                         $student = Student::create($payload);
                         $created++;

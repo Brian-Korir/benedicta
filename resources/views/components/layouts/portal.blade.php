@@ -3,6 +3,15 @@
     $meta = config('ui.roles.' . $role);
     abort_if(! $meta, 404, 'Unknown role portal.');
     $user = $meta['user'];
+
+    // Prefer the authenticated identity (name/role) over the demo config.
+    if (auth()->check()) {
+        $authUser = auth()->user();
+        $parts = preg_split('/\s+/', trim($authUser->name)) ?: [];
+        $user['name'] = $authUser->name;
+        $user['initial'] = strtoupper(mb_substr($parts[0] ?? 'U', 0, 1) . (isset($parts[1]) ? mb_substr($parts[1], 0, 1) : ''));
+        $user['role'] = ucfirst($authUser->role ?? $role);
+    }
 @endphp
 
 <x-layouts.app :title="$meta['label'] . ' Dashboard'">
@@ -113,7 +122,10 @@
                             <button type="button" data-soon="My profile" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-bold text-ink transition hover:bg-surface2"><x-icon name="user" class="h-[18px] w-[18px] text-faint" /> My profile</button>
                             <button type="button" data-soon="Switch role" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-bold text-ink transition hover:bg-surface2"><x-icon name="switch" class="h-[18px] w-[18px] text-faint" /> Switch role</button>
                             <a href="{{ route('design') }}" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-bold text-ink transition hover:bg-surface2"><x-icon name="sparkles" class="h-[18px] w-[18px] text-faint" /> Design system</a>
-                            <button type="button" data-soon="Sign out" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-bold text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-400"><x-icon name="logout" class="h-[18px] w-[18px]" /> Sign out</button>
+                            <form method="POST" action="{{ route('logout') }}" class="w-full">
+                                @csrf
+                                <button type="submit" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-bold text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-400"><x-icon name="logout" class="h-[18px] w-[18px]" /> Sign out</button>
+                            </form>
                         </div>
                     </x-ui.dropdown>
                 </div>
@@ -138,6 +150,31 @@
             </header>
 
             <main id="main" class="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-7">
+                @if (session('success') || session('error'))
+                    <div class="mb-4 space-y-2">
+                        @if (session('success'))
+                            <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 7000)"
+                                 class="flex items-start gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-[13.5px] font-bold leading-5 text-emerald-800 dark:text-emerald-200">
+                                <x-icon name="check-circle" class="mt-0.5 h-5 w-5 shrink-0" />
+                                <span class="flex-1">{{ session('success') }}</span>
+                                <button type="button" @click="show = false" class="shrink-0 rounded-lg p-1 hover:bg-emerald-500/15" aria-label="Dismiss">
+                                    <x-icon name="x" class="h-4 w-4" />
+                                </button>
+                            </div>
+                        @endif
+                        @if (session('error'))
+                            <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 9000)"
+                                 class="flex items-start gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-[13.5px] font-bold leading-5 text-rose-800 dark:text-rose-200">
+                                <x-icon name="alert" class="mt-0.5 h-5 w-5 shrink-0" />
+                                <span class="flex-1">{{ session('error') }}</span>
+                                <button type="button" @click="show = false" class="shrink-0 rounded-lg p-1 hover:bg-rose-500/15" aria-label="Dismiss">
+                                    <x-icon name="x" class="h-4 w-4" />
+                                </button>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
                 {{ $slot }}
             </main>
         </div>
@@ -214,9 +251,12 @@
                         <x-icon name="moon" class="h-5 w-5 dark:hidden" /><x-icon name="sun" class="hidden h-5 w-5 dark:block" />
                         Appearance
                     </button>
-                    <button type="button" data-soon="Sign out" class="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-rose-600 text-sm font-extrabold text-white press">
-                        <x-icon name="logout" class="h-5 w-5" /> Sign out
-                    </button>
+                    <form method="POST" action="{{ route('logout') }}" class="flex-1">
+                        @csrf
+                        <button type="submit" class="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-rose-600 text-sm font-extrabold text-white press">
+                            <x-icon name="logout" class="h-5 w-5" /> Sign out
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>

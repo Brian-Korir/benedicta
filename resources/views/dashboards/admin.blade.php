@@ -70,7 +70,7 @@
         </div>
         <div class="flex items-center gap-2">
             <x-ui.button variant="outline" icon="download" data-soon="Export school report">Export</x-ui.button>
-            <x-ui.button variant="primary" icon="plus" data-soon="Admit a new learner">Admit learner</x-ui.button>
+            <x-ui.button href="{{ route('students.create') }}" variant="primary" icon="plus">Admit learner</x-ui.button>
         </div>
     </div>
 
@@ -152,7 +152,7 @@
                         <h3 class="text-[15px] font-extrabold text-ink sm:text-lg">Recent admissions</h3>
                         <p class="text-xs font-medium text-muted">Latest learners joined this term</p>
                     </div>
-                    <x-ui.button variant="ghost" size="sm" icon-right="arrow-right" data-soon="All students">View all</x-ui.button>
+                    <x-ui.button href="{{ route('students.index') }}" variant="ghost" size="sm" icon-right="arrow-right">View all</x-ui.button>
                 </div>
                 <ul class="divide-y divide-line">
                     @foreach ($admissions as $a)

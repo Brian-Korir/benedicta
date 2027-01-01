@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="Benedicta — the fast, mobile-first school management system for Kenyan CBC/CBE schools (PP1 to Senior School).">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f7f6">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#060c11">

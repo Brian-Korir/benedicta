@@ -45,8 +45,8 @@
             </p>
         </div>
         <div class="flex gap-2">
-            <x-ui.button variant="outline" icon="chart-bar" data-soon="Gradebook">Gradebook</x-ui.button>
-            <x-ui.button variant="primary" icon="clipboard-check" href="#attendance">Take attendance</x-ui.button>
+            <x-ui.button href="{{ route('teacher.assessments') }}" variant="outline" icon="chart-bar">Gradebook</x-ui.button>
+            <x-ui.button href="{{ route('teacher.attendance') }}" variant="primary" icon="clipboard-check">Take attendance</x-ui.button>
         </div>
     </div>
 
