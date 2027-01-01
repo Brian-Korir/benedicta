@@ -76,10 +76,11 @@
 
                     <x-ui.dropdown align="right" width="w-[22rem]">
                         <x-slot:trigger>
-                            <span class="relative grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface text-muted transition press hover:text-ink">
+                            @php $__unread = auth()->check() ? \App\Models\InAppNotification::where('user_id', auth()->id())->whereNull('read_at')->count() : 0; @endphp
+                            <a href="{{ route('notifications.index') }}" class="relative grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface text-muted transition press hover:text-ink" aria-label="Notifications">
                                 <x-icon name="bell" class="h-5 w-5" />
-                                <span class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-surface"></span>
-                            </span>
+                                @if($__unread > 0)<span class="absolute -right-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-black text-white ring-2 ring-surface">{{ $__unread }}</span>@endif
+                            </a>
                         </x-slot:trigger>
                         <div class="flex items-center justify-between px-3 pb-1 pt-2">
                             <p class="text-xs font-black uppercase tracking-widest text-faint">Notifications</p>
@@ -142,10 +143,11 @@
                         <x-icon name="moon" class="h-5 w-5 dark:hidden" />
                         <x-icon name="sun" class="hidden h-5 w-5 dark:block" />
                     </button>
-                    <button type="button" data-soon="Notifications" class="relative grid h-10 w-10 place-items-center rounded-xl text-muted transition press hover:bg-surface2" aria-label="Notifications">
+                    @php $__unreadM = auth()->check() ? \App\Models\InAppNotification::where('user_id', auth()->id())->whereNull('read_at')->count() : 0; @endphp
+                    <a href="{{ route('notifications.index') }}" class="relative grid h-10 w-10 place-items-center rounded-xl text-muted transition press hover:bg-surface2" aria-label="Notifications">
                         <x-icon name="bell" class="h-5 w-5" />
-                        <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-surface"></span>
-                    </button>
+                        @if($__unreadM > 0)<span class="absolute -right-0.5 -top-0.5 grid h-4.5 min-w-[18px] place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-black text-white ring-2 ring-surface">{{ $__unreadM }}</span>@endif
+                    </a>
                 </span>
             </header>
 

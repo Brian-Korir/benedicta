@@ -86,7 +86,16 @@ The login page has one-tap fill buttons for each.
 
 ---
 
-## Database tables (38 business tables)
+### 8. Alerts & notifications — SMS (Africa's Talking), email, in-app (`/notifications`)
+- **Four event types:** **absence** (auto when a learner is marked absent), **payment** (receipt alert after every completed payment / M-Pesa reconciliation), **results** (bulk send from class report cards), and **notices** (admin-composed to an audience).
+- **Channels:** Africa's Talking SMS via `App\Services\AfricaTalkingService` (real API when `SMS_DRIVER=africastalking` + `AT_API_KEY`, otherwise a zero-network **log/sandbox driver**), email via Laravel Mail (`MAIL_MAILER=log` locally), and per-user **in-app** alerts powering the bell unread badge + personal inbox.
+- **SMS cost preview:** the composer calls `POST /notifications/preview-cost` which resolves the audience and returns recipient counts, GSM/Unicode **segments**, total SMS and estimated KES cost (`SMS_COST_PER_SEGMENT`); AT returns the actual per-recipient cost after a real send and it is stored on each SMS log.
+- **Audience resolution:** all parents, parents of a class, teachers, or all staff (de-duplicated by guardian/teacher/user; linked login users receive in-app copies).
+- **Idempotency & audit:** absence/payment/result alerts carry an `idempotency_key` (event + record/payment/card + recipient + channel) so offline attendance replays and M-Pesa duplicate callbacks never send twice; every attempt (sent / skipped / failed) is written to `notification_logs`, and in-app rows to `in_app_notifications`. The staff centre shows stats, the composer, results sender and a filterable delivery log. Parents/students/teachers get a personal read-only alerts inbox.
+
+---
+
+## Database tables (40 business tables)
 
 Migrations live in `database/migrations/`. Framework tables (`users` auth base, `cache*`, `jobs*`, `sessions`, `migrations`, …) are omitted.
 
@@ -101,7 +110,7 @@ Migrations live in `database/migrations/`. Framework tables (`users` auth base, 
 | **Assessment & reports** | `assessments`, `assessment_scores`, `report_cards`, `report_card_subjects` |
 | **Finance** | `finance_accounts`, `fee_structures`, `fee_items`, `invoices`, `invoice_items`, `payments`, `payment_allocations`, `credit_notes`, `bursaries` |
 | **M-Pesa** | `mpesa_transactions`, `mpesa_stk_requests` |
-| **Audit & messaging** | `audit_logs`, `messages` |
+| **Audit, messaging & alerts** | `audit_logs`, `messages`, `notification_logs`, `in_app_notifications` |
 
 Key relationships: `schools 1—*` everything; `students *—* guardians` via `student_guardian`; `classes *— grade_level/streams/academic_year`; `fee_structures 1— fee_items`; `invoices 1— invoice_items/payments/credit_notes`; `payments *— invoices` via `payment_allocations`; `assessments 1— assessment_scores`; `report_cards 1— report_card_subjects`; `strands 1— sub_strands`.
 

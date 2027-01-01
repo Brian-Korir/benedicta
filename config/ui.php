@@ -89,6 +89,7 @@ return [
                 ['label' => 'Fee structures', 'icon' => 'academic-cap', 'route' => 'finance.structures'],
                 ['label' => 'Bursaries', 'icon' => 'sparkles', 'route' => 'finance.bursaries'],
                 ['label' => 'M-Pesa', 'icon' => 'mobile', 'route' => 'finance.mpesa', 'mobile' => true],
+                ['label' => 'Alerts & SMS', 'icon' => 'bell', 'route' => 'notifications.index'],
                 ['label' => 'Audit log', 'icon' => 'shield-check', 'route' => 'finance.audit'],
                 ['label' => 'Expenses', 'icon' => 'credit-card', 'route' => null],
                 ['label' => 'Bank & Accounts', 'icon' => 'building', 'route' => null],

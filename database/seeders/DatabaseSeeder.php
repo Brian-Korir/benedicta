@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             FinanceTransactionSeeder::class,
             TeacherPortalSeeder::class,
             AuthSeeder::class,
+            NotificationSeeder::class,
         ]);
     }
 }

@@ -169,6 +169,23 @@ Route::middleware(['auth', 'role:student'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+| Notifications & alerts centre (in-app + SMS/email delivery log)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.read-all');
+});
+
+Route::middleware(['auth', 'role:admin,bursar'])->group(function () {
+    Route::post('/notifications/preview-cost', [\App\Http\Controllers\NotificationController::class, 'previewCost'])->name('notifications.preview');
+    Route::post('/notifications/send', [\App\Http\Controllers\NotificationController::class, 'sendNotice'])->name('notifications.send');
+    Route::post('/notifications/results', [\App\Http\Controllers\NotificationController::class, 'sendResults'])->name('notifications.results');
+});
+
+/*
+|--------------------------------------------------------------------------
 | Safaricom Daraja async callbacks (public + CSRF-exempt)
 |--------------------------------------------------------------------------
 */

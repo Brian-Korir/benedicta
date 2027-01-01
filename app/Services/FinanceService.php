@@ -267,6 +267,15 @@ class FinanceService
                 'student_id' => $payment->student_id,
             ]);
 
+            // Send receipt alerts (SMS/email/in-app) only after the DB commit.
+            DB::afterCommit(function () use ($payment) {
+                try {
+                    app(NotificationService::class)->notifyPayment($payment);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            });
+
             return $payment->fresh(['allocations', 'student']);
         });
     }

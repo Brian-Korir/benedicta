@@ -51,12 +51,13 @@ class AttendanceController extends Controller
     /**
      * Save a single register (online path). The same payload shape is queued offline.
      */
-    public function save(Request $request, AttendanceService $attendance, TeacherContext $teacher)
+    public function save(Request $request, AttendanceService $attendance, TeacherContext $teacher, \App\Services\NotificationService $notifications)
     {
         $payload = $this->validatedPayload($request);
         $payload['teacher_id'] = $teacher->id();
 
         $session = $attendance->save($payload);
+        $this->notifyAbsences($session, $notifications);
 
         return response()->json([
             'ok' => true,
@@ -68,7 +69,7 @@ class AttendanceController extends Controller
     /**
      * Flush the offline outbox: an array of register payloads.
      */
-    public function sync(Request $request, AttendanceService $attendance, TeacherContext $teacher)
+    public function sync(Request $request, AttendanceService $attendance, TeacherContext $teacher, \App\Services\NotificationService $notifications)
     {
         $sessions = $request->input('sessions', []);
         $synced = 0;
@@ -80,11 +81,29 @@ class AttendanceController extends Controller
             }
             $data['teacher_id'] = $teacher->id();
             $session = $attendance->save($data);
+            $this->notifyAbsences($session, $notifications);
             $synced++;
             $ids[] = $session->id;
         }
 
         return response()->json(['ok' => true, 'synced' => $synced, 'session_ids' => $ids]);
+    }
+
+    /**
+     * Send absence alerts for any absent record in a saved session.
+     * The notification service de-duplicates by attendance record id,
+     * so offline replays / repeated saves never send twice.
+     */
+    private function notifyAbsences(\App\Models\AttendanceSession $session, \App\Services\NotificationService $notifications): void
+    {
+        $session->loadMissing('records');
+        foreach ($session->records->where('status', 'absent') as $record) {
+            try {
+                $notifications->notifyAbsence($record);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
     }
 
     private function validatedPayload(Request $request): array
