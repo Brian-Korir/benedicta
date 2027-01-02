@@ -6,8 +6,7 @@ use App\Models\Teacher;
 
 /**
  * Resolves the active teacher for the teacher portal.
- * Auth arrives later; for now the seeded default teacher (Mr. Kiprop) is used,
- * with an optional ?teacher=ID override for demos.
+ * Prefers the logged-in user's linked teacher_id, then the seeded default.
  */
 class TeacherContext
 {
@@ -20,10 +19,16 @@ class TeacherContext
         if (! $this->resolved) {
             $this->resolved = true;
             try {
-                $id = request()?->query('teacher') ?? session('teacher_id');
-                $this->teacher = $id
-                    ? Teacher::query()->find($id)
-                    : Teacher::query()->where('status', 'active')->orderBy('id')->first();
+                $user = auth()->user();
+
+                if ($user?->teacher_id) {
+                    $linked = Teacher::query()->find($user->teacher_id);
+                    if ($linked) {
+                        return $this->teacher = $linked;
+                    }
+                }
+
+                $this->teacher = Teacher::query()->where('status', 'active')->orderBy('id')->first();
             } catch (\Throwable $e) {
                 $this->teacher = null;
             }
