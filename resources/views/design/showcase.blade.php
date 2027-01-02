@@ -240,13 +240,6 @@
             </x-ui.card>
         </section>
 
-        {{-- Livewire --}}
-        <section class="space-y-4">
-            <h2 class="text-xl font-black">Livewire interaction</h2>
-            <p class="text-sm text-muted">The same attendance component used on the Teacher dashboard, rendered live.</p>
-            <livewire:attendance-quick-take />
-        </section>
-
         {{-- Icons --}}
         <section class="space-y-4">
             <h2 class="text-xl font-black">Icons <span class="text-base font-bold text-faint">({{ count($icons) }})</span></h2>

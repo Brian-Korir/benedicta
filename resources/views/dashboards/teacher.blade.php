@@ -1,48 +1,11 @@
 <x-layouts.portal role="teacher">
-    @php
-        $periods = [
-            ['p' => '1', 'time' => '08:00', 'end' => '08:40', 'subject' => 'Mathematics', 'cls' => 'Grade 7A', 'room' => 'Room 7A', 'status' => 'done'],
-            ['p' => '2', 'time' => '08:40', 'end' => '09:20', 'subject' => 'Integrated Science', 'cls' => 'Grade 7A', 'room' => 'Lab 2', 'status' => 'done'],
-            ['p' => 'B', 'time' => '09:20', 'end' => '09:40', 'subject' => 'Break', 'cls' => '', 'room' => '', 'status' => 'break'],
-            ['p' => '3', 'time' => '09:40', 'end' => '10:20', 'subject' => 'Mathematics', 'cls' => 'Grade 8B', 'room' => 'Room 8B', 'status' => 'now'],
-            ['p' => '4', 'time' => '10:20', 'end' => '11:00', 'subject' => 'Mathematics', 'cls' => 'Grade 9C', 'room' => 'Room 9C', 'status' => 'next'],
-            ['p' => 'L', 'time' => '11:00', 'end' => '11:40', 'subject' => 'Lunch', 'cls' => '', 'room' => '', 'status' => 'break'],
-            ['p' => '5', 'time' => '11:40', 'end' => '12:20', 'subject' => 'Integrated Science', 'cls' => 'Grade 7A', 'room' => 'Lab 2', 'status' => 'next'],
-            ['p' => '6', 'time' => '12:20', 'end' => '01:00', 'subject' => 'Clubs & Games', 'cls' => 'All', 'room' => 'Field', 'status' => 'next'],
-        ];
-        $grading = [
-            ['title' => 'Fractions assessment', 'cls' => 'Grade 7A · Mathematics', 'due' => 'Due today', 'done' => 30, 'total' => 42, 'tone' => 'danger'],
-            ['title' => 'Integers CAT', 'cls' => 'Grade 8B · Mathematics', 'due' => 'Due tomorrow', 'done' => 12, 'total' => 38, 'tone' => 'warning'],
-            ['title' => 'Algebra test', 'cls' => 'Grade 9C · Mathematics', 'due' => 'Due Fri', 'done' => 0, 'total' => 41, 'tone' => 'brand'],
-            ['title' => 'Science project rubric', 'cls' => 'Grade 7A · Integrated Sci.', 'due' => 'Completed', 'done' => 42, 'total' => 42, 'tone' => 'success'],
-        ];
-        $classes = [
-            ['name' => 'Grade 7A', 'role' => 'Class teacher · Math & Int. Science', 'learners' => 42, 'att' => 96, 'mean' => 'B+', 'pending' => 1, 'tone' => 'brand'],
-            ['name' => 'Grade 8B', 'role' => 'Mathematics', 'learners' => 38, 'att' => 93, 'mean' => 'B', 'pending' => 2, 'tone' => 'info'],
-            ['name' => 'Grade 9C', 'role' => 'Mathematics', 'learners' => 41, 'att' => 91, 'mean' => 'B-', 'pending' => 1, 'tone' => 'purple'],
-        ];
-        $cbc = [
-            ['label' => 'EE', 'value' => 12, 'color' => '#10b981'],
-            ['label' => 'ME', 'value' => 20, 'color' => '#0ea5e9'],
-            ['label' => 'AE', 'value' => 8, 'color' => '#f59e0b'],
-            ['label' => 'BE', 'value' => 2, 'color' => '#f43f5e'],
-        ];
-        $notes = [
-            ['title' => 'Submit Term 1 grades by Friday 5 PM.', 'meta' => 'Deputy Academics · Today'],
-            ['title' => 'KPSEA rehearsal Tuesday — Grade 6 room change.', 'meta' => 'Exams office'],
-            ['title' => 'New CBC strand resources uploaded for Mathematics.', 'meta' => 'Curriculum'],
-        ];
-    @endphp
-
-    {{-- Heading --}}
     <div class="rise mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-            <p class="text-[11px] font-black uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300">Thursday · Week 6 · Term 1</p>
-            <h1 class="mt-1 text-2xl font-black tracking-tight sm:text-[32px]">Mr. Kiprop, ready to teach?</h1>
-            <p class="mt-1 flex items-center gap-2 text-sm text-muted">
-                Grade 7A class teacher · Mathematics & Integrated Science
-                <x-ui.badge tone="neutral">Sample data</x-ui.badge>
-            </p>
+            <p class="text-[11px] font-black uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300">Teacher · Workspace</p>
+            <h1 class="mt-1 text-2xl font-black tracking-tight sm:text-[32px]">
+                {{ $m['teacher']?->first_name ? 'Habari, ' . explode(' ', trim($m['teacher']->first_name))[0] : 'Teacher workspace' }}
+            </h1>
+            <p class="mt-1 text-sm text-muted">Your classes, today’s lessons, grading and homework — live.</p>
         </div>
         <div class="flex gap-2">
             <x-ui.button href="{{ route('teacher.assessments') }}" variant="outline" icon="chart-bar">Gradebook</x-ui.button>
@@ -50,166 +13,155 @@
         </div>
     </div>
 
-    {{-- Stats --}}
+    {{-- KPIs --}}
     <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <x-ui.stat label="Classes today" :count-to="5" icon="calendar" tone="brand" hint="2 completed" :delay="0" />
-        <x-ui.stat label="Learners" :count-to="142" icon="users" tone="info" hint="across 3 classes" :delay="70" />
-        <x-ui.stat label="Pending scores" :count-to="38" icon="document-text" tone="warning" delta="3" hint="assessments" :delay="140" />
-        <x-ui.stat label="Registers" :count-to="3" suffix="/5" icon="clipboard-check" tone="success" hint="submitted today" :delay="210" />
+        <x-ui.stat label="Lessons today" :value="(string) $m['todayEntries']->count()" icon="calendar" tone="brand" hint="on your timetable" :delay="0" />
+        <x-ui.stat label="My learners" :value="(string) $m['studentCount']" icon="users" tone="info" hint="across classes" :delay="70" />
+        <x-ui.stat label="Registers today" :value="(string) $m['registersDone']" icon="clipboard-check" tone="success" hint="submitted" :delay="140" />
+        <x-ui.stat label="Assessments" :value="(string) count($m['pendingAssessments'])" icon="document-text" tone="warning" hint="recent / pending" :delay="210" />
     </div>
 
-    {{-- Now teaching hero --}}
-    <div class="rise mt-4 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-700 to-brand-900 p-5 text-white shadow-pop sm:p-6" style="--d:120ms">
-        <div class="flex flex-wrap items-center gap-4">
-            <div class="min-w-0 flex-1">
-                <p class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-black uppercase tracking-wider">
-                    <span class="pulse-dot h-2 w-2 rounded-full bg-emerald-300"></span> Period 3 · Now
-                </p>
-                <h2 class="mt-2.5 text-xl font-black sm:text-2xl">Mathematics · Grade 8B</h2>
-                <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold text-white/80">
-                    <span class="inline-flex items-center gap-1.5"><x-icon name="clock" class="h-4 w-4" /> 09:40 – 10:20</span>
-                    <span class="inline-flex items-center gap-1.5"><x-icon name="map-pin" class="h-4 w-4" /> Room 8B</span>
-                    <span class="inline-flex items-center gap-1.5"><x-icon name="users" class="h-4 w-4" /> 38 learners</span>
-                </p>
-            </div>
-            <div class="flex w-full flex-col gap-2 sm:w-auto">
-                <x-ui.button variant="white" size="lg" icon="clipboard-check" data-soon="Grade 8B attendance">Take register</x-ui.button>
-                <x-ui.button variant="dark" size="sm" icon="book-open" data-soon="Lesson notes" class="!bg-white/10 !text-white hover:!bg-white/20">Open lesson notes</x-ui.button>
+    {{-- Next lesson hero --}}
+    @if ($m['nextEntry'])
+        @php $next = $m['nextEntry']; @endphp
+        <div class="rise mt-4 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-700 to-brand-900 p-5 text-white shadow-pop sm:p-6" style="--d:120ms">
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="min-w-0 flex-1">
+                    <p class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-black uppercase tracking-wider">
+                        <span class="pulse-dot h-2 w-2 rounded-full bg-emerald-300"></span> Next lesson · {{ $next->start_time }}–{{ $next->end_time }}
+                    </p>
+                    <h2 class="mt-2.5 text-xl font-black sm:text-2xl">{{ $next->subject?->name ?? 'Lesson' }}</h2>
+                    <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold text-white/80">
+                        <span class="inline-flex items-center gap-1.5"><x-icon name="clock" class="h-4 w-4" /> {{ $next->start_time }} – {{ $next->end_time }}</span>
+                        @if ($next->room)<span class="inline-flex items-center gap-1.5"><x-icon name="map-pin" class="h-4 w-4" /> {{ $next->room }}</span>@endif
+                    </p>
+                </div>
+                <x-ui.button href="{{ route('teacher.attendance') }}" variant="white" size="lg" icon="clipboard-check">Take register</x-ui.button>
             </div>
         </div>
-    </div>
+    @else
+        <div class="rise mt-4"><x-ui.empty-state icon="calendar" title="No lessons on today’s timetable" message="Enjoy the break — or review upcoming homework and assessments." /></div>
+    @endif
 
     <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div class="space-y-4 xl:col-span-2">
-
-            {{-- Live attendance --}}
-            <div id="attendance" class="rise scroll-mt-24" style="--d:160ms">
-                <livewire:attendance-quick-take />
-            </div>
-
-            {{-- Timetable --}}
-            <x-ui.card class="rise cv-auto" style="--d:200ms">
-                <x-ui.section-title title="Today’s timetable" subtitle="Thursday · 8 periods incl. breaks">
-                    <x-ui.button variant="ghost" size="sm" icon-right="calendar" data-soon="Full timetable">Week</x-ui.button>
+            {{-- Today's timetable --}}
+            <x-ui.card class="rise" style="--d:160ms">
+                <x-ui.section-title title="Today’s timetable" subtitle="Live entries for your classes">
+                    <x-ui.button href="{{ route('teacher.homework') }}" variant="ghost" size="sm">Homework</x-ui.button>
                 </x-ui.section-title>
-                <ol class="space-y-1.5">
-                    @foreach ($periods as $row)
-                        @php
-                            $isBreak = $row['status'] === 'break';
-                            $isNow = $row['status'] === 'now';
-                        @endphp
-                        <li class="flex items-center gap-3 rounded-2xl border px-3 py-2.5 transition {{ $isNow ? 'border-brand-400 bg-brand-50/70 dark:border-brand-500/40 dark:bg-brand-500/10' : 'border-line bg-surface2/40' }} {{ $row['status'] === 'done' ? 'opacity-60' : '' }}">
-                            <div class="w-12 shrink-0 text-center">
-                                <p class="text-[13px] font-black tnum text-ink">{{ $row['time'] }}</p>
-                                <p class="text-[10px] font-bold text-faint">{{ $row['end'] }}</p>
-                            </div>
-                            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-xs font-black {{ $isBreak ? 'bg-surface2 text-faint' : ($isNow ? 'bg-brand-700 text-white' : 'bg-brand-500/10 text-brand-700 dark:text-brand-300') }}">
-                                {{ $row['p'] }}
-                            </span>
-                            <div class="min-w-0 flex-1">
-                                <p class="truncate text-[13.5px] font-extrabold text-ink">{{ $row['subject'] }}</p>
-                                @if ($row['cls'])
-                                    <p class="truncate text-[11.5px] font-semibold text-muted">{{ $row['cls'] }} · {{ $row['room'] }}</p>
-                                @else
-                                    <p class="truncate text-[11.5px] font-semibold text-faint">{{ $row['room'] }}</p>
-                                @endif
-                            </div>
-                            @if ($isNow)
-                                <x-ui.badge tone="brand" dot>Now</x-ui.badge>
-                            @elseif ($row['status'] === 'done')
-                                <x-icon name="check-circle" class="h-5 w-5 shrink-0 text-emerald-500" />
-                            @endif
-                        </li>
-                    @endforeach
-                </ol>
-            </x-ui.card>
-
-            {{-- Gradebook progress --}}
-            <x-ui.card class="rise" style="--d:240ms">
-                <x-ui.section-title title="Gradebook" subtitle="Assessments awaiting scores">
-                    <x-ui.button variant="ghost" size="sm" icon-right="arrow-right" data-soon="Open gradebook">Open</x-ui.button>
-                </x-ui.section-title>
-                <ul class="space-y-3">
-                    @foreach ($grading as $g)
-                        <li class="rounded-2xl border border-line p-3.5 transition hover:border-brand-300">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="min-w-0">
-                                    <p class="truncate text-[13.5px] font-extrabold text-ink">{{ $g['title'] }}</p>
-                                    <p class="truncate text-[11.5px] font-semibold text-muted">{{ $g['cls'] }}</p>
+                @if ($m['todayEntries']->count())
+                    <ol class="space-y-1.5">
+                        @foreach ($m['todayEntries'] as $e)
+                            <li class="flex items-center gap-3 rounded-2xl border border-line bg-surface2/40 px-3 py-2.5">
+                                <div class="w-20 shrink-0 text-center">
+                                    <p class="text-[13px] font-black tnum text-ink">{{ $e->start_time }}</p>
+                                    <p class="text-[10px] font-bold text-faint">{{ $e->end_time }}</p>
                                 </div>
-                                <x-ui.badge :tone="$g['tone']">{{ $g['due'] }}</x-ui.badge>
-                            </div>
-                            <div class="mt-2.5 flex items-center gap-3">
-                                <x-ui.progress :value="$g['total'] ? ($g['done'] / $g['total']) * 100 : 0" :tone="$g['tone'] === 'danger' ? 'danger' : ($g['tone'] === 'warning' ? 'warning' : ($g['tone'] === 'success' ? 'success' : 'brand'))" size="sm" class="flex-1" />
-                                <span class="shrink-0 text-[11px] font-black tnum text-muted">{{ $g['done'] }}/{{ $g['total'] }}</span>
-                                <x-ui.button size="xs" variant="outline" data-soon="Enter scores">Scores</x-ui.button>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
-            </x-ui.card>
-        </div>
-
-        {{-- Right column --}}
-        <div class="space-y-4">
-            {{-- My classes --}}
-            <x-ui.card class="rise" style="--d:180ms">
-                <x-ui.section-title title="My classes" subtitle="This academic year" />
-                <div class="space-y-2.5">
-                    @foreach ($classes as $c)
-                        <button type="button" data-soon="{{ $c['name'] }} class book" class="w-full rounded-2xl border border-line p-3.5 text-left transition press hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-soft">
-                            <div class="flex items-center gap-3">
-                                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-500/10 px-1 text-center text-[13px] font-black leading-none text-brand-700 dark:text-brand-300">{{ str_replace('Grade ', '', $c['name']) }}</span>
+                                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-300"><x-icon name="book-open" class="h-[18px] w-[18px]" /></span>
                                 <div class="min-w-0 flex-1">
-                                    <p class="truncate text-[14px] font-black text-ink">{{ $c['name'] }}</p>
-                                    <p class="truncate text-[11px] font-semibold text-muted">{{ $c['role'] }}</p>
+                                    <p class="truncate text-[13.5px] font-extrabold text-ink">{{ $e->subject?->name ?? ucfirst($e->type) }}</p>
+                                    <p class="truncate text-[11.5px] font-semibold text-muted">{{ $e->room ?? '—' }}</p>
                                 </div>
-                                <div class="text-right">
-                                    <p class="text-base font-black tnum text-ink">{{ $c['mean'] }}</p>
-                                    <p class="text-[10px] font-bold text-faint">mean</p>
-                                </div>
-                            </div>
-                            <div class="mt-3 grid grid-cols-3 gap-2 text-center">
-                                <div class="rounded-xl bg-surface2/70 py-1.5"><p class="text-[13px] font-black tnum text-ink">{{ $c['learners'] }}</p><p class="text-[9.5px] font-bold uppercase text-faint">Learners</p></div>
-                                <div class="rounded-xl bg-surface2/70 py-1.5"><p class="text-[13px] font-black tnum text-emerald-600 dark:text-emerald-400">{{ $c['att'] }}%</p><p class="text-[9.5px] font-bold uppercase text-faint">Attend.</p></div>
-                                <div class="rounded-xl bg-surface2/70 py-1.5"><p class="text-[13px] font-black tnum text-amber-600 dark:text-amber-400">{{ $c['pending'] }}</p><p class="text-[9.5px] font-bold uppercase text-faint">Pending</p></div>
-                            </div>
-                        </button>
-                    @endforeach
-                </div>
+                                <x-ui.badge tone="brand">{{ ucfirst($e->type) }}</x-ui.badge>
+                            </li>
+                        @endforeach
+                    </ol>
+                @else
+                    <x-ui.empty-state icon="calendar" title="Nothing scheduled today" message="Timetable entries appear here once published." />
+                @endif
             </x-ui.card>
 
-            {{-- CBC performance --}}
-            <x-ui.card class="rise" style="--d:240ms">
-                <x-ui.section-title title="Grade 7A · CBC levels" subtitle="Current assessment set" />
-                <div class="flex items-center gap-4">
-                    <x-ui.chart.donut :segments="$cbc" :size="132" center-value="42" center-label="Learners" />
-                    <ul class="flex-1 space-y-2">
-                        @foreach ($cbc as $c)
-                            <li class="flex items-center gap-2 text-xs">
-                                <span class="h-2.5 w-2.5 rounded-full" style="background: {{ $c['color'] }}"></span>
-                                <span class="flex-1 font-black text-ink">{{ $c['label'] }}</span>
-                                <span class="font-black tnum text-muted">{{ $c['value'] }}</span>
+            {{-- Grading progress --}}
+            <x-ui.card class="rise" style="--d:220ms">
+                <x-ui.section-title title="Assessment grading" subtitle="Recent strand assessments">
+                    <x-ui.button href="{{ route('teacher.assessments') }}" variant="ghost" size="sm" icon-right="arrow-right">Open gradebook</x-ui.button>
+                </x-ui.section-title>
+                @if (count($m['pendingAssessments']))
+                    <ul class="space-y-3">
+                        @foreach ($m['pendingAssessments'] as $a)
+                            @php $pct = $a['total'] ? (int) round($a['scores'] / $a['total'] * 100) : 0; @endphp
+                            <li class="rounded-2xl border border-line p-3.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="truncate text-[13.5px] font-extrabold text-ink">{{ $a['title'] }}</p>
+                                        <p class="truncate text-[11.5px] font-semibold text-muted">{{ $a['subject'] }} · {{ $a['class'] }}</p>
+                                    </div>
+                                    <x-ui.badge :tone="$pct >= 100 ? 'success' : 'warning'">{{ $a['scores'] }}/{{ $a['total'] }} scored</x-ui.badge>
+                                </div>
+                                <x-ui.progress :value="$pct" :tone="$pct >= 100 ? 'success' : 'warning'" size="sm" class="mt-2.5" />
                             </li>
                         @endforeach
                     </ul>
-                </div>
+                @else
+                    <x-ui.empty-state icon="document-text" title="No assessments yet" message="Create a strand-based assessment to start grading." />
+                @endif
             </x-ui.card>
 
-            {{-- Notes --}}
-            <x-ui.card class="rise" style="--d:300ms">
-                <x-ui.section-title title="Staff notices" />
-                <ul class="space-y-3">
-                    @foreach ($notes as $n)
-                        <li class="flex gap-3">
-                            <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-sky-500 ring-4 ring-sky-500/15"></span>
-                            <div>
-                                <p class="text-[13px] font-bold leading-snug text-ink">{{ $n['title'] }}</p>
-                                <p class="mt-0.5 text-[11px] font-semibold text-faint">{{ $n['meta'] }}</p>
+            {{-- Homework --}}
+            <x-ui.card class="rise" style="--d:280ms">
+                <x-ui.section-title title="Homework" subtitle="Latest assignments">
+                    <x-ui.button href="{{ route('teacher.homework') }}" variant="ghost" size="sm" icon-right="arrow-right">Manage</x-ui.button>
+                </x-ui.section-title>
+                @if ($m['homework']->count())
+                    <ul class="space-y-2">
+                        @foreach ($m['homework'] as $hw)
+                            <li class="flex items-center gap-3 rounded-2xl border border-line p-3">
+                                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400"><x-icon name="book-open" class="h-5 w-5" /></span>
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate text-[13px] font-extrabold text-ink">{{ $hw->title }}</p>
+                                    <p class="truncate text-[11px] font-semibold text-muted">{{ $hw->subject?->name }} · {{ $hw->schoolClass?->name }}</p>
+                                </div>
+                                @if ($hw->due_date)
+                                    <span class="shrink-0 rounded-full bg-amber-500/15 px-2.5 py-1 text-[10.5px] font-black text-amber-700 dark:text-amber-300">Due {{ $hw->due_date->format('d M') }}</span>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <x-ui.empty-state icon="book-open" title="No homework set" message="Assign practice from the Homework page." />
+                @endif
+            </x-ui.card>
+        </div>
+
+        <div class="space-y-4">
+            {{-- My classes --}}
+            <x-ui.card class="rise" style="--d:180ms">
+                <x-ui.section-title title="My classes" subtitle="Subject assignments" />
+                @if (count($m['myClasses']))
+                    <div class="space-y-2.5">
+                        @foreach ($m['myClasses'] as $c)
+                            <div class="flex items-center gap-3 rounded-2xl border border-line p-3">
+                                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-500/10 text-[13px] font-black text-brand-700 dark:text-brand-300">{{ \Illuminate\Support\Str::of($c['name'] ?? '?')->replace('Grade ', 'G') }}</span>
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate text-[13.5px] font-extrabold text-ink">{{ $c['name'] }} · {{ $c['subject'] }}</p>
+                                    <p class="text-[11px] font-semibold text-faint">{{ $c['grade'] }} · {{ $c['students'] }} learners</p>
+                                </div>
                             </div>
-                        </li>
-                    @endforeach
-                </ul>
+                        @endforeach
+                    </div>
+                @else
+                    <x-ui.empty-state icon="academic-cap" title="No classes assigned" message="Subject/class assignments will appear here." />
+                @endif
+            </x-ui.card>
+
+            {{-- Quick actions --}}
+            <x-ui.card class="rise" style="--d:240ms">
+                <x-ui.section-title title="Quick actions" />
+                <div class="grid grid-cols-2 gap-2">
+                    <a href="{{ route('teacher.attendance') }}" class="flex flex-col items-center gap-2 rounded-2xl border border-line bg-surface2/50 p-3 text-center press hover:border-brand-300 hover:bg-brand-50 dark:hover:bg-brand-500/10">
+                        <x-icon name="clipboard-check" class="h-5 w-5 text-brand-700 dark:text-brand-300" /><span class="text-[10.5px] font-extrabold leading-tight text-ink">Attendance</span>
+                    </a>
+                    <a href="{{ route('teacher.assessments') }}" class="flex flex-col items-center gap-2 rounded-2xl border border-line bg-surface2/50 p-3 text-center press hover:border-brand-300 hover:bg-brand-50 dark:hover:bg-brand-500/10">
+                        <x-icon name="chart-bar" class="h-5 w-5 text-brand-700 dark:text-brand-300" /><span class="text-[10.5px] font-extrabold leading-tight text-ink">Assessments</span>
+                    </a>
+                    <a href="{{ route('teacher.homework') }}" class="flex flex-col items-center gap-2 rounded-2xl border border-line bg-surface2/50 p-3 text-center press hover:border-brand-300 hover:bg-brand-50 dark:hover:bg-brand-500/10">
+                        <x-icon name="book-open" class="h-5 w-5 text-brand-700 dark:text-brand-300" /><span class="text-[10.5px] font-extrabold leading-tight text-ink">Homework</span>
+                    </a>
+                    <a href="{{ route('teacher.report-cards') }}" class="flex flex-col items-center gap-2 rounded-2xl border border-line bg-surface2/50 p-3 text-center press hover:border-brand-300 hover:bg-brand-50 dark:hover:bg-brand-500/10">
+                        <x-icon name="document-text" class="h-5 w-5 text-brand-700 dark:text-brand-300" /><span class="text-[10.5px] font-extrabold leading-tight text-ink">Report cards</span>
+                    </a>
+                </div>
             </x-ui.card>
         </div>
     </div>
