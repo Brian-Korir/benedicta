@@ -125,7 +125,7 @@ Key relationships: `schools 1—*` everything; `students *—* guardians` via `s
 - **Money:** `DECIMAL(12,2)` KES; balances are **recomputed** from `payment_allocations` + applied `credit_notes` rather than trusted from the client.
 - **Idempotency:** invoicing per learner/year/term; attendance upserts; M-Pesa unique `trans_id`/`idempotency_key`; Excel upsert by admission no./UPI.
 - **Offline:** attendance outbox in `localStorage` replaying the same idempotent JSON endpoint.
-- **Testing:** PHPUnit with **sqlite `:memory:` + `RefreshDatabase`** (`phpunit.xml`). `tests/Feature/PortalAccessTest.php` proves guest redirects, parent/student ownership, role boundaries and cross-school 404s (6 tests / 37 assertions). Full suite: **8 tests / 39 assertions passing**.
+- **Testing:** PHPUnit with **sqlite `:memory:` + `RefreshDatabase`** (`phpunit.xml`). `tests/Feature/PortalAccessTest.php` proves guest redirects, parent/student ownership, role boundaries and cross-school 404s (6 tests / 37 assertions); `NotificationTest` covers SMS segmentation/cost, multi-channel dispatch, absence-alert idempotency and staff-only sending (4 tests / 23 assertions). Full suite: **12 tests / 62 assertions passing**.
 
 ---
 
